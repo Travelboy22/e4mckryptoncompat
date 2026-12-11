@@ -9,6 +9,14 @@ base.archivesName = mod_id
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+sourceSets {
+    // Dev-only test helper mod (dev runs only, never in the jar). See src/devtest.
+    devtest {
+        compileClasspath += main.compileClasspath
+        runtimeClasspath += main.runtimeClasspath
+    }
+}
+
 repositories {
     exclusiveContent {
         forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
@@ -37,14 +45,21 @@ dependencies {
 neoForge {
     version = project.neo_version
 
+    addModdingDependenciesTo sourceSets.devtest
+
     runs {
         client { client() }
         server { server(); programArgument '--nogui'; gameDirectory = project.file('run-server') }
-        configureEach { logLevel = org.slf4j.event.Level.INFO }
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+            // Dev only: gradlew runClient -PnoCompat reproduces the original failure with this mod switched off.
+            if (project.hasProperty('noCompat')) systemProperty 'e4mckryptoncompat.disable', 'true'
+        }
     }
 
     mods {
         "${mod_id}" { sourceSet sourceSets.main }
+        "e4mckcdevtest" { sourceSet sourceSets.devtest }
     }
 }
 

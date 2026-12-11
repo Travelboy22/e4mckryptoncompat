@@ -25,7 +25,7 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
         LoadingModList mods = LoadingModList.get();
         boolean e4mc = mods.getModFileById("e4mc") != null;
         boolean krypton = mods.getModFileById("krypton_fnp") != null;
-        active = e4mc && krypton;
+        active = e4mc && krypton && !Boolean.getBoolean("e4mckryptoncompat.disable");
         if (active) {
             MixinCancellerRegistrar.register(new KryptonLoginCanceller());
             LOGGER.info("e4mc and Krypton both present: Krypton's login cipher now runs through e4mc's hook");

@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="e4mckcdevtest"
+version="0.0.0"
+displayName="e4mc Krypton Compat dev test helper"
+authors="Travelboy22"
+description='''Dev runs only. Skips the client session check so offline accounts reach the encrypted key exchange.'''
+
+[[mixins]]
+config="e4mckcdevtest.mixins.json"

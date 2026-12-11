@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.travelboy.e4mckcdevtest.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["PipelineProbeMixin", "LateProbeMixin"],
+  "client": ["SkipClientSessionCheckMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
