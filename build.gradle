@@ -1,0 +1,57 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = "${mod_version}+${minecraft_version}"
+group = 'dev.travelboy.e4mckryptoncompat'
+base.archivesName = mod_id
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+    maven { name = 'Bawnorton'; url = 'https://maven.bawnorton.com/releases' }
+}
+
+dependencies {
+    // MixinSquared ships inside our jar (jar-in-jar), so players install nothing extra.
+    // The NeoForge artifact nests the API as jar-in-jar; compile against the common API directly.
+    compileOnly "com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinsquared_version}"
+    runtimeOnly "com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${mixinsquared_version}"
+    jarJar("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${mixinsquared_version}") {
+        version { strictly "[${mixinsquared_version},)"; prefer mixinsquared_version }
+    }
+
+    // The two mods we reconcile: compiled against, and present in the dev runs for testing.
+    // Neither is required at runtime: with either one missing this mod does nothing.
+    compileOnly "maven.modrinth:e4mc:${e4mc_version}"
+    compileOnly "maven.modrinth:krypton-fnp:${krypton_version}"
+    if (!project.hasProperty('noE4mc')) runtimeOnly "maven.modrinth:e4mc:${e4mc_version}"
+    if (!project.hasProperty('noKrypton')) runtimeOnly "maven.modrinth:krypton-fnp:${krypton_version}"
+}
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui'; gameDirectory = project.file('run-server') }
+        configureEach { logLevel = org.slf4j.event.Level.INFO }
+    }
+
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    def props = [mod_version: mod_version]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
